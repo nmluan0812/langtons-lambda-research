@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,array,placeins}
+\setlength{\tabcolsep}{4pt}
+\usepackage[font=small,labelfont={it},textfont=it]{caption}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+
+\title{\textbf{From the Edge of Chaos to Absorbing States: Revisiting Langton's $\lambda$ in the Many-State Limit of Cellular Automata}}
+\author{[Authors and affiliations to be added]}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section*{(a) ABSTRACT}
+A cellular automaton (CA) is a grid of cells that all update at once by the same rule, based on their neighbours. Langton's $\lambda$ is the share of a rule's outputs that make a cell active. Raising $\lambda$ takes a CA from dying out to chaos. Wootters and Langton~\cite{wootters1990} argued that this change becomes sharp when cells have very many states, $K$. In that limit the CA behaves like a random process that can never restart once every cell is inactive. We test this idea with computer simulations.
+
+We start each run from a single active cell and use four neighbourhoods: two in one dimension (1D) and two in two dimensions (2D). In the many-state limit, the results match directed percolation (DP), the standard theory of how activity spreads or dies out. Four measured exponents agree with DP. A fifth, for the long-run density of active cells, agrees in two of the four neighbourhoods. The transition happens at $\lambda$ values $1.4$--$1.8$ times higher than a simple estimate predicts.
+
+Rules with a finite number of states approach this limit slowly. At $K=4096$ they still behave differently at long times. The difference shrinks as $K$ grows, and at $K=2^{24}$ the three exponents we checked match the limit. Below the transition, single cells mostly survive as \emph{gliders}: small patterns that move across the grid. We can explain exactly when a one-cell glider survives, but one-cell gliders are only a small part of survival when $K$ is large.
+
+These results come from finite runs and samples. They are consistent with DP, but they do not prove it.
+
+\textbf{Code and data:} \texttt{[GITHUB REPOSITORY LINK]}
+
+\section*{(b) KEY STEPS, METHODOLOGY \& PROCEDURES}
+\textbf{Materials:}
+\begin{itemize}\itemsep0pt
+\item Python 3 with numpy, pandas, matplotlib and numba~\cite{lam2015}, run on one CPU core.
+\item All code, data and tests are in the repository (\texttt{[GITHUB REPOSITORY LINK]}).
+\end{itemize}
+\textbf{Procedures and Methodology:}
+\begin{enumerate}\itemsep0pt
+\item \textbf{Rules.} Each cell has one of $K$ states. State $0$ is inactive and all others are active. A cell and its neighbours ($N$ cells in total) decide the cell's next state. With probability $\lambda$ the result is active, and otherwise it is $0$. If all $N$ cells are inactive, the result is always $0$. We use two kinds of rule. A \emph{hashed} rule computes its output from the neighbourhood using a seeded hash function, so no large rule table is stored and we can reach $K=2^{24}$. The same neighbourhood always gives the same output. The \emph{annealed} model instead draws a new random number at every update. It represents the limit $K\to\infty$.
+\item \textbf{Spreading runs.} We place one active cell on an unlimited empty grid and run for $T$ steps. We record when activity dies out, the number of active cells $N(t)$, and the sum $S(t)$ of their squared distances from the start, at times $t=2^k$. At the transition, three quantities follow power laws: the chance of survival, $P(t)\sim t^{-\delta}$; the average of $N(t)$ over all runs, which grows as $t^{\theta}$; and the average spread, $R^2(t)=\langle S\rangle/\langle N\rangle\sim t^{\zeta}$~\cite{hinrichsen2000,lubeck2004,munoz1999}. A further exponent, $\nu_\parallel$, describes how time scales near the transition. The DP values are $\delta=0.15947$, $\theta=0.31368$, $\zeta=1.26523$ and $\nu_\parallel=1.73383$ in 1D, and $\delta=0.4505$, $\theta=0.2295$, $\zeta=1.1325$ and $\nu_\parallel=1.295$ in 2D~\cite{munoz1999}.
+\item \textbf{Finding the transition.} We measure each exponent from the slope of a log--log plot over $t\in[T/16,T]$. We then find the value of $\lambda$ where $\delta$ equals its DP value ($\lambda_\delta$), and the value where $\theta$ does ($\lambda_\theta$). If the process is DP, the two should be equal. We also record $\lambda_{25}$, where a quarter of runs survive to time $T$. Values of $\lambda$ are spaced $2.5\times10^{-3}$ apart and we interpolate between them.
+\item \textbf{Uncertainty.} We give 95\% intervals from bootstrap resampling of the runs. For the annealed model we also repeat the analysis in 12--18 ways, changing the time window, the longest time used and the spacing of $\lambda$. The \emph{range} is the smallest and largest result among these.
+\item \textbf{Spread and collapse.} We measure $\zeta$ at $\lambda_\delta$. We then plot $t^{\delta}P(t,\lambda)$ against $(\lambda-\lambda_\delta)\,t^{1/\nu_\parallel}$, with $\delta$ set to its DP value. We choose the $\nu_\parallel$ that best brings all the curves onto one line.
+\item \textbf{Density exponent.} Above the transition, the long-run density of active cells grows as $\rho\sim(\lambda-\lambda_c)^\beta$, where $\lambda_c$ is the transition point. We measure $\rho$ for the annealed model on large wrap-around grids ($2^{14}$ cells in 1D; $256^2$ or $192^2$ cells in 2D), starting with every cell active. We use six values of $\lambda$, from 2\% to 15\% above $\lambda_\delta$, with 3 or 4 runs each. We average over the last quarter of each run. We fit $\lambda_c$ together with $\beta$, and also with $\lambda_c$ held at $\lambda_\delta$.
+\item \textbf{Longer-time estimate.} We measure $\delta$ and $\theta$ between successive times $t$ and $2t$, then extend a straight-line fit in $1/t$ to very long times ($1/t\to0$).
+\item \textbf{Finite $K$.} We (i) measure survival for many values of $K$ in 1D and in the 2D von Neumann neighbourhood; (ii) measure $\delta$, $\theta$ and $\zeta$ at one $\lambda$ for $K$ from $256$ to $2^{24}$; and (iii) sort surviving patterns into types. The types are \emph{fixed}, \emph{oscillator}, \emph{glider} (the same shape in a new place), \emph{expanding} (more than 2000 active cells) and \emph{other} (no repeat within 40 steps).
+\item \textbf{One-cell gliders.} In 1D with three-cell neighbourhoods, write $f(\text{left},\text{centre},\text{right})$ for the rule. A lone cell in state $s$ moves right if $f(0,s,0)=0$, $f(0,0,s)=0$ and $f(s,0,0)\neq0$. It then has state $f(s,0,0)$. Moving left works the same way. Because there are only $K$ states, a glider that keeps passing this test must eventually repeat a state, and then it survives forever. We check this prediction against simulation. We also compare a formula for its probability, $P_\mathrm{mover}=2\sum_m q^m\prod_{i<m}\left(1-\tfrac{i}{K-1}\right)\tfrac{m}{K-1}$ with $q=\lambda(1-\lambda)^2$, with random sampling of rules.
+\item \textbf{Launch test.} A \emph{launch} happens when an active cell appears with no other active cell within distance 2, and it is not simply a lone cell carrying on from the step before. Each launch is a new chance to form a one-cell glider. If this explains survival, then $P_\mathrm{survive}\approx1-\exp(-E\,P_\mathrm{mover})$, where $E$ is the average number of launches per run. We count $E$ in $4000$ runs for each $K$. The prediction has no adjustable parameters.
+\item \textbf{Checks.} The fast simulation code gives exactly the same results as a plain reference version in 125 test runs. The project has 38 automated tests.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Experiment & Setup & Remarks \\
+\midrule
+Annealed spreading & Four neighbourhoods; $10^4$, $5000$, $3000$ and $2000$ runs per $\lambda$; $T=2048$, $1024$, $512$ and $512$ & Main test against DP \\
+Hashed spreading, $K=4096$ & Same $T$; $6000$, $3000$ and $2000$ runs per $\lambda$; Moore: $1500$--$7500$ runs per $\lambda$ for $\lambda=0.130$--$0.170$ & Moore is the noisiest \\
+Density exponent $\beta$ & Wrap-around grids; six values of $\lambda$; 3 or 4 runs each & Annealed only \\
+Survival against $K$ & 1D: $K=2$--$4096$, 16 values of $\lambda$, 2000 runs ($1500$ for $K=2,4$), $T=1024$. 2D: $K=4$--$4096$, 7 values of $\lambda$, 1500 runs, $T=512$ & 2D uses fewer values of $\lambda$ \\
+Exponents against $K$ & $K=256$ to $2^{24}$; 1D: 3000 runs, $T=2048$; 2D: 1500 runs, $T=512$ & Three random seeds each \\
+Surviving patterns & 1D and two 2D neighbourhoods (details under the table of patterns) & Some patterns stay unclassified \\
+Gliders and launches & 1D, $\lambda=0.40$, $K=4$ to $4096$ & \\
+\bottomrule
+\end{tabular}
+\caption*{Table 1: Experiments run. Where four values are listed, they are for 1D radius 1, 1D radius 2, 2D von Neumann and 2D Moore, in that order.}
+\end{table}
+
+The two 1D neighbourhoods include one or two cells on each side (radius $r=1$ or $2$). In 2D, the von Neumann neighbourhood has the four nearest neighbours and the Moore neighbourhood has all eight surrounding cells. In each case the cell itself is included.
+
+\section*{(c) RESULTS \& DISCUSSION}
+\subsection*{The many-state limit matches DP in all four neighbourhoods}
+The survival and growth exponents reach their DP values at the same $\lambda$ (Table 2, Figure 1). The gap between $\lambda_\delta$ and $\lambda_\theta$ is at most $2\times10^{-4}$, and at most $6.4\times10^{-4}$ across all the ways of analysing the data.
+
+A simple estimate called \emph{mean field}, which ignores how neighbouring cells affect each other, puts the transition at $\lambda=1/N$~\cite{wootters1990}. The measured values are higher by factors of $1.62$, $1.82$, $1.36$ and $1.47$. Our 2D von Neumann value, $0.272$, agrees with the value of about $0.27$ reported by Wootters and Langton.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_annealed.tex}
+\caption*{Table 2: Annealed model. $\lambda_\delta$ and $\lambda_\theta$ are the values of $\lambda$ where the survival and growth exponents equal their DP values, with 95\% intervals. Differences are in units of $10^{-4}$. The range covers all the ways of analysing the data.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fine_1d3_1d3.pdf}
+\caption*{Figure 1: 1D radius 1. Top: chance of survival $P(t)$. Bottom: average number of active cells $N(t)$ over all runs. Each line is one value of $\lambda$, and the thick line is closest to $\lambda_\delta$. Left: annealed. Right: hashed, $K=4096$. Dotted lines show the DP slopes; their height is arbitrary.}
+\end{figure}
+
+The values of $\lambda_{25}$ fall below $\lambda_\delta$ in 1D and above it in 2D. This is expected. At the transition, about $31$--$34\%$ of 1D runs are still alive at time $T$, which is more than a quarter. In 2D only $8$--$9\%$ are alive, which is less.
+
+\subsection*{Spread and curve collapse also match DP}
+The spread exponent $\zeta$ agrees with DP in all four neighbourhoods. The survival curves also fall onto one line when $\nu_\parallel$ is near its DP value (Table 3, Figure 2). All eight DP values lie inside the 95\% intervals.
+
+Two cautions apply. First, the 2D collapse gives only a loose estimate of $\nu_\parallel$, probably because the time window is short. Second, the collapse assumes the DP value of $\delta$ and uses $\lambda_\delta$ as the transition point, so it is not a fully separate test.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_spatial.tex}
+\caption*{Table 3: Annealed model. Spread exponent $\zeta$ and time-scaling exponent $\nu_\parallel$, with 95\% intervals, next to the DP values.}
+\end{table}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{spatial_1d3.pdf}
+\caption*{Figure 2: Annealed model, 1D radius 1. Left: measured $\zeta$ for each $\lambda$ (dotted: DP value). Middle: collapse using the DP value $\nu_\parallel=1.734$. Right: collapse using the best-fit value. Each line is one time between $T/16$ and $T$.}
+\end{figure}
+
+\subsection*{The density exponent agrees only partly}
+The density exponent $\beta$ agrees with DP for 1D radius 1 and for Moore (Table 4). It does not agree for 1D radius 2 (measured $0.303$, DP $0.2765$) or 2D von Neumann (measured $0.539$, DP $0.583$). In both cases the DP value lies outside the 95\% interval. The estimates change noticeably with the fitting choices and rest on only a few runs, so we cannot tell whether the gap is real. The fitted transition points agree with those from the spreading runs to within $7\times10^{-4}$.
+
+Extending the measurements to longer times (Table 5) keeps $\delta$ consistent with DP in all four neighbourhoods. For $\theta$ the result is weaker. It agrees in two neighbourhoods, is slightly high for 1D radius 1, and is high with a very wide interval for Moore.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_beta.tex}
+\caption*{Table 4: Annealed model, density exponent $\beta$ with 95\% intervals. ``Range over fits'' covers a fitted or fixed transition point and three fitting windows.}
+\end{table}
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_extrap.tex}
+\caption*{Table 5: Annealed model. Exponents at $\lambda_\delta$ extended to very long times, with 95\% intervals, next to the DP values.}
+\end{table}
+
+\subsection*{With \texorpdfstring{$K=4096$}{K=4096}, the rules still differ from the limit}
+Hashed rules with $K=4096$ fail the same test in all four neighbourhoods (Table 6):
+\begin{itemize}\itemsep0pt
+\item In 1D radius 1, the growth exponent stays above its DP value at every $\lambda$ tested.
+\item In 1D radius 2, the two exponents reach their DP values at different points. The gap is $-6.9\times10^{-3}$.
+\item In 2D von Neumann, neither exponent reaches its DP value.
+\item In 2D Moore, the survival exponent never reaches its DP value. The growth exponent does, but the point is poorly pinned down.
+\end{itemize}
+Overall, activity grows too fast for the number of runs that survive. Where $\lambda_{25}$ can be measured, it is lower for hashed rules by $6.2\times10^{-3}$, $2.5\times10^{-3}$, $2.3\times10^{-3}$ and $8\times10^{-4}$. In the Moore case, about 1\% of hashed runs survive even at $\lambda=0.13$, well below the transition, while no annealed runs do.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_hashed.tex}
+\caption*{Table 6: Annealed against hashed rules with $K=4096$. A dash means the value was not reached within the tested range of $\lambda$. Differences are in units of $10^{-4}$.}
+\end{table}
+
+The difference shrinks as $K$ grows (Table 7). In 1D, $\delta$ and $\theta$ match the limit by $K=2^{20}$. The spread exponent $\zeta$ is slower. It is about $2.1$ at $K=65535$, against $1.29$ in the limit, and is still $1.46$ at $K=2^{20}$. At $K=2^{24}$, all three exponents match the limit in both 1D and 2D. So the difference comes from having a finite number of states.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_kcheck.tex}
+\caption*{Table 7: Exponents for different $K$ at one $\lambda$ near the transition. Values are the mean $\pm$ standard deviation over three random seeds.}
+\end{table}
+
+\subsection*{Below the transition, survival falls as \texorpdfstring{$K$}{K} grows}
+With $K=2$ or $4$, many runs survive at every $\lambda$ tested, so there is no $\lambda_{25}$. For larger $K$, fewer runs survive below the transition, and $\lambda_{25}$ rises towards the limit (Table 8, Figure 3). The 2D von Neumann results behave the same way (Table 9, Figure 4). There, $\lambda_{25}$ is $0.184$, $0.236$, $0.261$ and $0.277$ for $K=16$, $64$, $256$ and $4096$, compared with $0.278$ in the limit.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_kdep.tex}
+\caption*{Table 8: 1D radius 1, $T=1024$. The share of runs surviving, $P(T)$, at fixed values of $\lambda$ below the limiting transition ($0.539$).}
+\end{table}
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_kdep_vn.tex}
+\caption*{Table 9: 2D von Neumann, $T=512$. The share of runs surviving at fixed values of $\lambda$ below the limiting transition ($0.272$).}
+\end{table}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{kdep_1d3_1d3.pdf}
+\caption*{Figure 3: 1D radius 1. Left: share of runs surviving against $\lambda$ for each $K$ (dashed: limit). Right: share surviving against $K$ at four values of $\lambda$ (dotted: limit).}
+\end{figure}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{kdep2_vn_vn.pdf}
+\caption*{Figure 4: The same as Figure 3, for 2D von Neumann with $T=512$.}
+\end{figure}
+
+\subsection*{Most survivors are gliders}
+In 1D and in both 2D neighbourhoods, most surviving patterns are gliders (Table 10). At $K=4$, gliders make up $54$--$65\%$ of survivors in 2D von Neumann and $56$--$66\%$ in 2D Moore. In a separate 1D sample of 400 runs at $K=4$, the typical glider was one cell wide, and 110 of 140 gliders moved at the fastest possible speed of one cell per step.
+
+In 2D, some patterns grow large even below the transition. In von Neumann, $5\%$, $10\%$ and $19\%$ of $K=4$ survivors pass 2000 active cells at $\lambda=0.15$, $0.20$ and $0.25$. In Moore, the figures are $9\%$ and $20\%$ at $\lambda=0.12$ and $0.14$.
+
+The number counted as ``expanding'' depends on where we set the limit (Table 11). Raising it from $500$ to $8000$ cells moves patterns from ``expanding'' to ``other'', but their total stays the same. We therefore treat the two groups together. They make up $27\%$ of survivors at $K=4$ in 2D von Neumann at $\lambda=0.20$. In 1D, the ``other'' group is about as large at $T=1000$ ($26\%$) as at $T=300$ ($24\%$), so these patterns do not soon disappear.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_struct.tex}
+\caption*{Table 10: Types of surviving pattern. 1D uses $400$ runs at $T=300$, $300$ runs at $T=1000$, and $4000$ runs for large $K$. Each 2D case uses $500$ runs. ``Union'' is ``other'' plus ``expanding''.}
+\end{table}
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_cap.tex}
+\caption*{Table 11: Effect of the size limit for ``expanding'' patterns. 2D von Neumann, $\lambda=0.20$, $T=300$, $500$ runs.}
+\end{table}
+
+\subsection*{One-cell gliders are explained, but most large-\texorpdfstring{$K$}{K} survival is not}
+Our test for one-cell gliders predicts exactly which runs end up as one: the prediction matched the simulation in all 400 runs for each of $K=4$, $16$, $64$ and $256$ (Table 12). The probability formula agrees with random sampling to within 2\% up to $K=256$, within 7\% at $K=1024$ and within about 25\% at $K=4096$, where the samples contain few such gliders.
+
+However, one-cell gliders are only a small part of the story. They account for $18\%$ of survivors at $K=4$, and only about $1\%$ at $K=4096$.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_mover.tex}
+\caption*{Table 12: One-cell gliders in 1D, $\lambda=0.40$, $T=300$. $P_\mathrm{mover}$ is the chance of forming one, $P_\mathrm{survive}$ the chance of any survival (from $2\times10^{4}$ runs), and the share is their ratio.}
+\end{table}
+
+We first guessed that the rest came from repeated launches: a run gets many separate chances to form a one-cell glider. The test rules this out (Table 13). At $K=4096$ there are only $3.7$ launches per run on average, and the prediction is about $21$ times too low. The mismatch grows with $K$. (At $K=64$ the prediction is instead too high.)
+
+So what are the other survivors? At $K=1024$ and $4096$, $86\%$ and $91\%$ of them are still gliders. In a second sample, the typical glider was $3$ and $2$ cells wide, and only about a third moved at the fastest speed. Their survival falls roughly as $1/K$, like that of one-cell gliders, but it is about $70$ times more common. One possible reason is that many kinds of wider glider also need only a single lucky repeat of a state to survive. We have not tested this.
+\begin{table}[!htbp]
+\centering\footnotesize
+\input{tab_launch.tex}
+\caption*{Table 13: Launch test in 1D, $\lambda=0.40$, $T=300$, $4000$ runs for each $K$.}
+\end{table}
+
+\FloatBarrier
+\section*{(d) CONCLUSION}
+In four neighbourhoods, the many-state limit of Langton's rules behaves like directed percolation in its survival, growth, spread and curve collapse. The density exponent agrees in two neighbourhoods and remains open in the other two. The transition lies well above the simple mean-field estimate.
+
+Rules with finitely many states approach the limit slowly. They still differ at $K=4096$, but match it in our exponent tests at $K=2^{24}$. Below the transition, survival is mostly due to gliders. One-cell gliders are fully explained, while the wider gliders that dominate at large $K$ are not.
+
+\textbf{Limitations.}
+\begin{itemize}\itemsep0pt
+\item Agreement with DP is evidence, not proof.
+\item The longer-time estimate uses a simple straight-line fit and is very uncertain for $\theta$ in the Moore case.
+\item The collapse depends on the DP value of $\delta$, and its 2D estimates are loose.
+\item The density exponent depends on fitting choices and uses only 3 or 4 runs per value of $\lambda$.
+\item The spread, collapse and density exponents were measured in the annealed model, apart from the spread exponent in the tests across $K$.
+\item The Moore results for hashed rules are still noisy.
+\item The 2D survival study uses only 7 values of $\lambda$.
+\item The explanation for wider gliders is untested, and the ``other'' and ``expanding'' patterns are not understood.
+\item Our search of earlier work was limited. We could not confirm the page range for Wootters and Langton or the last page numbers for the L\"ubeck and Mu\~noz papers.
+\end{itemize}
+\textbf{Future work.} Measure the density exponent with more runs and larger grids, test it and the collapse on hashed rules with large $K$, study directly why wider gliders survive, and improve the Moore results.
+
+{\small
+\bibliographystyle{unsrt}
+\bibliography{refs}
+}
+\end{document}
