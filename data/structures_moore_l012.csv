@@ -1,0 +1,5 @@
+nbhd,K,lam,trials,T,survived,fixed,oscillator,glider,other,expanding
+moore,4,0.12,500,300,273,8,3,179,58,25
+moore,16,0.12,500,300,147,2,2,99,27,17
+moore,64,0.12,500,300,72,1,1,56,13,1
+moore,256,0.12,500,300,28,0,3,23,2,0

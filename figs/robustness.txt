@@ -1,0 +1,4 @@
+1d3    variants=18  lam_delta in [0.5387,0.5396]  lam_theta in [0.5389,0.5393]  Delta in [-0.0004,+0.0003]  P_c(T=2048)=0.314
+1d5    variants=12  lam_delta in [0.3645,0.3647]  lam_theta in [0.3646,0.3648]  Delta in [-0.0001,+0.0003]  P_c(T=1024)=0.341
+vn     variants=18  lam_delta in [0.2717,0.2729]  lam_theta in [0.2723,0.2726]  Delta in [-0.0003,+0.0006]  P_c(T=512)=0.079
+moore  variants=18  lam_delta in [0.1627,0.1635]  lam_theta in [0.1630,0.1633]  Delta in [-0.0005,+0.0005]  P_c(T=512)=0.086
